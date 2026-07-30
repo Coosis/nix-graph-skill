@@ -1,0 +1,29 @@
+%% 业务流程：正常路径、判断、重试和失败出口。
+flowchart TD
+    start([收到下单请求])
+    validate["校验参数与身份"]
+    valid{"请求有效？"}
+    reserve["预占库存"]
+    enough{"库存充足？"}
+    create["创建待支付订单"]
+    publish["发布 OrderCreated"]
+    ok([返回订单编号])
+    bad([返回参数错误])
+    soldout([返回库存不足])
+
+    start --> validate --> valid
+    valid -- "否" --> bad
+    valid -- "是" --> reserve --> enough
+    enough -- "否" --> soldout
+    enough -- "是" --> create --> publish --> ok
+
+    classDef terminal fill:#DBEAFE,stroke:#2563EB,color:#111827;
+    classDef process fill:#BFDBFE,stroke:#1D4ED8,color:#111827;
+    classDef decision fill:#FEF3C7,stroke:#B45309,color:#111827;
+    classDef failure fill:#FEE2E2,stroke:#DC2626,color:#111827;
+
+    class start,ok terminal;
+    class validate,reserve,create,publish process;
+    class valid,enough decision;
+    class bad,soldout failure;
+

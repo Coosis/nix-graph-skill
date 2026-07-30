@@ -1,0 +1,19 @@
+%% 状态机：转换线上写触发事件；终止状态只用于真正结束的生命周期。
+stateDiagram-v2
+    [*] --> Draft: 创建订单
+    Draft --> PendingPayment: 提交订单
+    Draft --> Cancelled: 用户取消
+
+    PendingPayment --> Paid: 支付成功
+    PendingPayment --> Cancelled: 超时 / 取消
+
+    Paid --> Fulfilling: 开始履约
+    Fulfilling --> Completed: 签收
+    Fulfilling --> RefundPending: 申请退款
+    Completed --> RefundPending: 售后退款
+    RefundPending --> Refunded: 退款成功
+
+    Cancelled --> [*]
+    Completed --> [*]
+    Refunded --> [*]
+

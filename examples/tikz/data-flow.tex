@@ -1,0 +1,85 @@
+% !TeX program = lualatex
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[fontset=fandol]{ctex}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\definecolor{sourcefill}{HTML}{DBEAFE}
+\definecolor{processfill}{HTML}{BFDBFE}
+\definecolor{storefill}{HTML}{DCFCE7}
+\definecolor{consumerfill}{HTML}{EDE9FE}
+\definecolor{errorfill}{HTML}{FEE2E2}
+
+\tikzset{
+  font=\small,
+  source/.style={
+    draw=blue!70!black,
+    fill=sourcefill,
+    rounded corners,
+    minimum width=25mm,
+    minimum height=10mm,
+    align=center
+  },
+  process/.style={
+    draw=blue!70!black,
+    fill=processfill,
+    rounded corners,
+    minimum width=28mm,
+    minimum height=10mm,
+    align=center
+  },
+  store/.style={
+    cylinder,
+    shape border rotate=90,
+    aspect=0.25,
+    draw=green!50!black,
+    fill=storefill,
+    minimum width=27mm,
+    minimum height=13mm,
+    align=center
+  },
+  consumer/.style={
+    draw=violet!70!black,
+    fill=consumerfill,
+    rounded corners,
+    minimum width=24mm,
+    minimum height=10mm,
+    align=center
+  },
+  error/.style={
+    cylinder,
+    shape border rotate=90,
+    aspect=0.25,
+    draw=red!70!black,
+    fill=errorfill,
+    minimum width=24mm,
+    minimum height=13mm,
+    align=center
+  },
+  data/.style={-{Latex[length=2.5mm]}, thick, draw=gray!75},
+  rejected/.style={-{Latex[length=2.5mm]}, thick, dashed, draw=red!70!black},
+  edge label/.style={font=\scriptsize, fill=white, inner sep=1.3pt, align=center}
+}
+
+\begin{document}
+\begin{tikzpicture}[node distance=15mm and 16mm]
+  \node[source] (source) {业务数据库};
+  \node[process, right=of source] (cdc) {CDC 采集};
+  \node[store, right=of cdc] (raw) {对象存储\\Raw};
+  \node[process, right=of raw] (clean) {清洗与去重};
+  \node[store, right=of clean] (curated) {数仓\\Curated};
+  \node[process, right=of curated] (metrics) {指标聚合};
+  \node[consumer, above right=8mm and 16mm of metrics] (bi) {BI 看板};
+  \node[consumer, below right=8mm and 16mm of metrics] (ml) {特征服务};
+  \node[error, below=of clean] (quarantine) {隔离区};
+
+  \draw[data] (source) -- node[edge label, above]{变更日志} (cdc);
+  \draw[data] (cdc) -- node[edge label, above]{原始事件} (raw);
+  \draw[data] (raw) -- node[edge label, above]{小时批次} (clean);
+  \draw[data] (clean) -- node[edge label, above]{合格记录} (curated);
+  \draw[rejected] (clean) -- node[edge label, right]{脏数据} (quarantine);
+  \draw[data] (curated) -- node[edge label, above]{事实 / 维表} (metrics);
+  \draw[data] (metrics) -- node[edge label, above, sloped]{聚合指标} (bi);
+  \draw[data] (curated.south east) to[bend right=12]
+    node[edge label, below]{训练特征} (ml.west);
+\end{tikzpicture}
+\end{document}

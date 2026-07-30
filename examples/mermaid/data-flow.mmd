@@ -1,0 +1,33 @@
+%% 数据流：用名词标注数据，用处理节点表示转换，不混入控制流程细节。
+flowchart LR
+    source["业务数据库"]
+    cdc["CDC 采集"]
+    raw[("对象存储<br/>Raw")]
+    clean["清洗与去重"]
+    curated[("数仓<br/>Curated")]
+    metrics["指标聚合"]
+    bi["BI 看板"]
+    ml["特征服务"]
+    quarantine[("隔离区")]
+
+    source -->|"变更日志"| cdc
+    cdc -->|"原始事件"| raw
+    raw -->|"按小时批次"| clean
+    clean -->|"合格记录"| curated
+    clean -.->|"脏数据"| quarantine
+    curated -->|"事实表 / 维表"| metrics
+    metrics -->|"聚合指标"| bi
+    curated -->|"训练特征"| ml
+
+    classDef source fill:#DBEAFE,stroke:#2563EB,color:#111827;
+    classDef process fill:#BFDBFE,stroke:#1D4ED8,color:#111827;
+    classDef store fill:#DCFCE7,stroke:#15803D,color:#111827;
+    classDef failure fill:#FEE2E2,stroke:#DC2626,color:#111827;
+    classDef consumer fill:#EDE9FE,stroke:#7C3AED,color:#111827;
+
+    class source source;
+    class cdc,clean,metrics process;
+    class raw,curated store;
+    class quarantine failure;
+    class bi,ml consumer;
+

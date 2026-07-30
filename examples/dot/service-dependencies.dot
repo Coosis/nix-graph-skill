@@ -1,0 +1,77 @@
+// 服务依赖图：适合节点较多、需要自动布局和聚类的模块关系。
+digraph ServiceDependencies {
+  graph [
+    label="服务依赖关系"
+    labelloc="t"
+    rankdir=LR
+    bgcolor="transparent"
+    fontname="Noto Sans CJK SC"
+    fontsize=18
+    pad=0.3
+    nodesep=0.45
+    ranksep=0.8
+    compound=true
+  ];
+
+  node [
+    shape=box
+    style="rounded,filled"
+    fillcolor="#BFDBFE"
+    color="#1D4ED8"
+    fontname="Noto Sans CJK SC"
+    fontsize=11
+    margin="0.16,0.10"
+  ];
+
+  edge [
+    color="#475569"
+    fontcolor="#334155"
+    fontname="Noto Sans CJK SC"
+    fontsize=9
+    arrowsize=0.75
+  ];
+
+  client [label="Web / App", fillcolor="#DBEAFE", color="#2563EB"];
+  provider [label="支付渠道", fillcolor="#EDE9FE", color="#7C3AED"];
+
+  subgraph cluster_platform {
+    label="订单平台";
+    color="#94A3B8";
+    style="rounded,dashed";
+    margin=18;
+
+    gateway   [label="API 网关"];
+    order     [label="订单服务"];
+    inventory [label="库存服务"];
+    payment   [label="支付服务"];
+    notify    [label="通知服务"];
+    worker    [label="事件消费者"];
+
+    event_bus [
+      label="事件总线"
+      shape=box3d
+      fillcolor="#FEF3C7"
+      color="#B45309"
+    ];
+
+    order_db [
+      label="订单库"
+      shape=cylinder
+      fillcolor="#DCFCE7"
+      color="#15803D"
+    ];
+  }
+
+  client -> gateway   [label="HTTPS"];
+  gateway -> order    [label="创建 / 查询"];
+  order -> inventory  [label="预占库存"];
+  order -> payment    [label="发起支付"];
+  payment -> provider [label="支付请求"];
+  order -> order_db   [label="读写"];
+
+  order -> event_bus   [label="OrderCreated", style=dashed, color="#B45309"];
+  payment -> event_bus [label="PaymentSucceeded", style=dashed, color="#B45309"];
+  event_bus -> worker  [label="订阅", style=dashed, color="#B45309"];
+  worker -> notify     [label="发送通知"];
+}
+

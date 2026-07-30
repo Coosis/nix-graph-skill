@@ -1,0 +1,92 @@
+// 数据血缘图：同一数据集的来源、转换和消费方一目了然。
+digraph DataLineage {
+  graph [
+    label="订单主题数据血缘"
+    labelloc="t"
+    rankdir=LR
+    bgcolor="transparent"
+    fontname="Noto Sans CJK SC"
+    fontsize=18
+    pad=0.3
+    nodesep=0.4
+    ranksep=0.9
+  ];
+
+  node [
+    shape=box
+    style="rounded,filled"
+    fontname="Noto Sans CJK SC"
+    fontsize=10
+    color="#1D4ED8"
+    fillcolor="#BFDBFE"
+  ];
+
+  edge [
+    fontname="Noto Sans CJK SC"
+    fontsize=9
+    color="#475569"
+    fontcolor="#334155"
+  ];
+
+  mysql [
+    label="订单 MySQL"
+    shape=cylinder
+    color="#15803D"
+    fillcolor="#DCFCE7"
+  ];
+
+  kafka [
+    label="Kafka\norder_changes"
+    shape=box3d
+    color="#B45309"
+    fillcolor="#FEF3C7"
+  ];
+
+  ods [
+    label="ODS\nods_order_change"
+    shape=cylinder
+    color="#15803D"
+    fillcolor="#DCFCE7"
+  ];
+
+  dwd [
+    label="DWD\ndwd_order"
+    shape=cylinder
+    color="#15803D"
+    fillcolor="#DCFCE7"
+  ];
+
+  ads [
+    label="ADS\nads_order_daily"
+    shape=cylinder
+    color="#15803D"
+    fillcolor="#DCFCE7"
+  ];
+
+  cdc       [label="CDC 采集"];
+  normalize [label="标准化 / 去重"];
+  aggregate [label="按日聚合"];
+
+  dashboard [
+    label="经营看板"
+    color="#7C3AED"
+    fillcolor="#EDE9FE"
+  ];
+
+  feature [
+    label="推荐特征"
+    color="#7C3AED"
+    fillcolor="#EDE9FE"
+  ];
+
+  mysql -> cdc       [label="binlog"];
+  cdc -> kafka       [label="变更事件"];
+  kafka -> ods       [label="原始落盘"];
+  ods -> normalize   [label="原始订单"];
+  normalize -> dwd   [label="标准订单"];
+  dwd -> aggregate   [label="订单事实"];
+  aggregate -> ads   [label="日指标"];
+  ads -> dashboard   [label="GMV / 订单量"];
+  dwd -> feature     [label="用户订单特征"];
+}
+

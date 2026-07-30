@@ -1,0 +1,51 @@
+@startuml
+title 生产环境部署拓扑
+top to bottom direction
+
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam node {
+  BackgroundColor #F8FAFC
+  BorderColor #64748B
+}
+skinparam component {
+  BackgroundColor #BFDBFE
+  BorderColor #1D4ED8
+}
+skinparam database {
+  BackgroundColor #DCFCE7
+  BorderColor #15803D
+}
+
+cloud "Internet" as Internet
+
+node "云区域" {
+  node "负载均衡器" as LB
+
+  node "Kubernetes 集群" {
+    node "应用节点池" {
+      component "API 网关\n× 2" as Gateway
+      component "订单服务\n× 3" as Order
+      component "后台任务\n× 2" as Worker
+    }
+  }
+
+  node "托管数据服务" {
+    database "PostgreSQL\n主库 + 只读副本" as PG
+    database "Redis Cluster" as Redis
+    queue "Kafka" as Kafka
+  }
+}
+
+cloud "对象存储" as ObjectStorage #EDE9FE
+
+Internet --> LB : HTTPS :443
+LB --> Gateway : HTTP :8080
+Gateway --> Order : gRPC :9000
+Order --> PG : TLS :5432
+Order --> Redis : TLS :6379
+Order ..> Kafka : 订单事件
+Kafka ..> Worker : 消费事件
+Worker --> ObjectStorage : HTTPS
+@enduml
+

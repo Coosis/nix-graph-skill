@@ -1,0 +1,50 @@
+@startuml
+title 订单领域核心模型
+
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #BFDBFE
+  BorderColor #1D4ED8
+  ArrowColor #475569
+}
+
+class Order <<Aggregate Root>> {
+  +orderId: OrderId
+  +customerId: CustomerId
+  +status: OrderStatus
+  +submit()
+  +cancel(reason)
+}
+
+class OrderLine <<Entity>> {
+  +productId: ProductId
+  +quantity: int
+  +unitPrice: Money
+  +subtotal(): Money
+}
+
+class Money <<Value Object>> {
+  +amount: Decimal
+  +currency: Currency
+  +add(other): Money
+}
+
+enum OrderStatus {
+  DRAFT
+  PENDING_PAYMENT
+  PAID
+  CANCELLED
+}
+
+interface OrderRepository {
+  +findById(id): Order
+  +save(order)
+}
+
+Order "1" *-- "1..*" OrderLine : 包含
+Order --> OrderStatus
+OrderLine --> Money
+Order ..> OrderRepository : 通过端口持久化
+@enduml
+

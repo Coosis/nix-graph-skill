@@ -1,0 +1,72 @@
+// 分层模块图：cluster 表示模块边界，边表示编译期或运行期依赖。
+digraph ModuleClusters {
+  graph [
+    label="后端模块分层"
+    labelloc="t"
+    rankdir=TB
+    newrank=true
+    bgcolor="transparent"
+    fontname="Noto Sans CJK SC"
+    fontsize=18
+    pad=0.25
+    ranksep=0.55
+  ];
+
+  node [
+    shape=box
+    style="rounded,filled"
+    fontname="Noto Sans CJK SC"
+    fontsize=10
+    color="#1D4ED8"
+    fillcolor="#BFDBFE"
+  ];
+
+  edge [
+    color="#475569"
+    arrowsize=0.7
+  ];
+
+  subgraph cluster_adapter {
+    label="适配层";
+    color="#93C5FD";
+    style="rounded";
+    http [label="HTTP Controller"];
+    consumer [label="Message Consumer"];
+  }
+
+  subgraph cluster_application {
+    label="应用层";
+    color="#93C5FD";
+    style="rounded";
+    command [label="Command Handler"];
+    query [label="Query Service"];
+  }
+
+  subgraph cluster_domain {
+    label="领域层";
+    color="#93C5FD";
+    style="rounded";
+    aggregate [label="Order Aggregate"];
+    policy [label="Pricing Policy"];
+    repository [label="Repository Port"];
+  }
+
+  subgraph cluster_infrastructure {
+    label="基础设施层";
+    color="#86EFAC";
+    style="rounded";
+    mysql [label="MySQL Repository", color="#15803D", fillcolor="#DCFCE7"];
+    mq [label="Kafka Publisher", color="#B45309", fillcolor="#FEF3C7"];
+  }
+
+  http -> command;
+  http -> query;
+  consumer -> command;
+  command -> aggregate;
+  command -> policy;
+  command -> repository;
+  query -> repository;
+  mysql -> repository [label="实现", style=dashed, dir=back];
+  command -> mq [label="发布事件"];
+}
+

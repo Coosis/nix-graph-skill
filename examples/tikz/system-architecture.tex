@@ -1,0 +1,91 @@
+% !TeX program = lualatex
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[fontset=fandol]{ctex}
+\usetikzlibrary{arrows.meta,fit,positioning,shapes.geometric}
+
+\definecolor{actorfill}{HTML}{DBEAFE}
+\definecolor{servicefill}{HTML}{BFDBFE}
+\definecolor{datafill}{HTML}{DCFCE7}
+\definecolor{queuefill}{HTML}{FEF3C7}
+\definecolor{externalfill}{HTML}{EDE9FE}
+
+\tikzset{
+  font=\small,
+  actor/.style={
+    draw=blue!70!black,
+    fill=actorfill,
+    rounded corners,
+    minimum width=24mm,
+    minimum height=9mm,
+    align=center
+  },
+  service/.style={
+    draw=blue!70!black,
+    fill=servicefill,
+    rounded corners,
+    minimum width=28mm,
+    minimum height=10mm,
+    align=center
+  },
+  datastore/.style={
+    cylinder,
+    shape border rotate=90,
+    aspect=0.25,
+    draw=green!50!black,
+    fill=datafill,
+    minimum width=24mm,
+    minimum height=12mm,
+    align=center
+  },
+  queue/.style={
+    draw=orange!70!black,
+    fill=queuefill,
+    rounded corners,
+    minimum width=25mm,
+    minimum height=9mm,
+    align=center
+  },
+  external/.style={
+    draw=violet!70!black,
+    fill=externalfill,
+    rounded corners,
+    minimum width=24mm,
+    minimum height=9mm,
+    align=center
+  },
+  boundary/.style={
+    draw=gray!65,
+    dashed,
+    rounded corners,
+    inner sep=7mm
+  },
+  sync/.style={-{Latex[length=2.6mm]}, thick, draw=gray!75},
+  async/.style={-{Latex[length=2.6mm]}, thick, dashed, draw=orange!70!black},
+  label/.style={font=\scriptsize, fill=white, inner sep=1.5pt, align=center}
+}
+
+\begin{document}
+\begin{tikzpicture}[node distance=13mm and 18mm]
+  \node[actor] (user) {用户 / 客户端};
+  \node[external, below=of user] (partner) {第三方系统};
+
+  \node[service, right=24mm of user] (gateway) {API 网关};
+  \node[service, right=of gateway] (order) {订单服务};
+  \node[service, above right=9mm and 18mm of order] (inventory) {库存服务};
+  \node[service, below right=9mm and 18mm of order] (payment) {支付服务};
+  \node[queue, right=25mm of order] (bus) {事件总线};
+  \node[datastore, below=20mm of order] (db) {订单库};
+
+  \node[boundary, fit=(gateway)(order)(inventory)(payment)(bus)(db),
+        label={[anchor=north west]north west:\textbf{订单平台}}] (platform) {};
+
+  \draw[sync] (user) -- node[label, above]{HTTPS} (gateway);
+  \draw[sync] (partner) -- node[label, below, sloped]{Webhook} (gateway);
+  \draw[sync] (gateway) -- node[label, above]{创建 / 查询} (order);
+  \draw[sync] (order) -- node[label, above, sloped]{预占库存} (inventory);
+  \draw[sync] (order) -- node[label, below, sloped]{发起支付} (payment);
+  \draw[sync] (order) -- node[label, right]{读写} (db);
+  \draw[async] (order) -- node[label, above]{OrderCreated} (bus);
+  \draw[async] (payment.east) -- node[label, below, sloped]{PaymentSucceeded} (bus.south);
+\end{tikzpicture}
+\end{document}

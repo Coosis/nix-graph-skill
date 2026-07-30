@@ -1,0 +1,50 @@
+@startuml
+title 创建订单请求时序
+
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #475569
+  ActorBorderColor #2563EB
+  ActorBackgroundColor #DBEAFE
+  ParticipantBorderColor #1D4ED8
+  ParticipantBackgroundColor #BFDBFE
+  LifeLineBorderColor #64748B
+  GroupBorderColor #94A3B8
+  GroupBackgroundColor #F8FAFC
+}
+
+autonumber
+actor 用户 as User
+participant "API 网关" as Gateway
+participant "订单服务" as Order
+participant "库存服务" as Inventory
+database "订单库" as DB
+queue "事件总线" as MQ
+
+User -> Gateway: POST /orders
+activate Gateway
+Gateway -> Order: createOrder(command)
+activate Order
+Order -> Inventory: reserve(items)
+activate Inventory
+
+alt 库存充足
+  Inventory --> Order: reservationId
+  deactivate Inventory
+  Order -> DB: INSERT order
+  DB --> Order: orderId
+  Order ->> MQ: OrderCreated
+  Order --> Gateway: 201 Created
+  Gateway --> User: orderId
+else 库存不足
+  Inventory --> Order: OutOfStock
+  deactivate Inventory
+  Order --> Gateway: 409 Conflict
+  Gateway --> User: 库存不足
+end
+
+deactivate Order
+deactivate Gateway
+@enduml
+

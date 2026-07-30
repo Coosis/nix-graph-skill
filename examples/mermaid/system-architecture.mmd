@@ -1,0 +1,48 @@
+%% 系统架构总览：展示边界、分层、同步调用、异步消息与数据存储。
+flowchart LR
+    user["用户 / 客户端"]
+    partner["第三方系统"]
+
+    subgraph boundary["订单平台"]
+        direction LR
+
+        subgraph edge["接入层"]
+            gateway["API 网关"]
+        end
+
+        subgraph services["领域服务"]
+            order["订单服务"]
+            inventory["库存服务"]
+            payment["支付服务"]
+        end
+
+        bus[["事件总线"]]
+
+        subgraph data["数据层"]
+            order_db[("订单库")]
+            cache[("缓存")]
+        end
+    end
+
+    user -->|"HTTPS 请求"| gateway
+    partner -->|"Webhook"| gateway
+    gateway -->|"创建 / 查询订单"| order
+    order -->|"预占库存"| inventory
+    order -->|"发起支付"| payment
+    order -->|"读写"| order_db
+    inventory -->|"热点库存"| cache
+    order -.->|"OrderCreated"| bus
+    payment -.->|"PaymentSucceeded"| bus
+
+    classDef actor fill:#DBEAFE,stroke:#2563EB,color:#111827;
+    classDef service fill:#BFDBFE,stroke:#1D4ED8,color:#111827;
+    classDef data fill:#DCFCE7,stroke:#15803D,color:#111827;
+    classDef async fill:#FEF3C7,stroke:#B45309,color:#111827;
+    classDef external fill:#EDE9FE,stroke:#7C3AED,color:#111827;
+
+    class user actor;
+    class partner external;
+    class gateway,order,inventory,payment service;
+    class order_db,cache data;
+    class bus async;
+

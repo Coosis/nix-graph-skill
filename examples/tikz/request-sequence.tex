@@ -1,0 +1,67 @@
+% !TeX program = lualatex
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[fontset=fandol]{ctex}
+\usetikzlibrary{arrows.meta,calc,positioning}
+
+\definecolor{participantfill}{HTML}{BFDBFE}
+\definecolor{queuefill}{HTML}{FEF3C7}
+\definecolor{groupfill}{HTML}{F8FAFC}
+\definecolor{errorfill}{HTML}{FEE2E2}
+
+\tikzset{
+  font=\small,
+  participant/.style={
+    draw=blue!70!black,
+    fill=participantfill,
+    rounded corners,
+    minimum width=24mm,
+    minimum height=9mm,
+    align=center
+  },
+  queue/.style={
+    draw=orange!70!black,
+    fill=queuefill,
+    rounded corners,
+    minimum width=24mm,
+    minimum height=9mm,
+    align=center
+  },
+  lifeline/.style={densely dashed, draw=gray!60},
+  message/.style={-{Latex[length=2.3mm]}, thick, draw=gray!80},
+  return/.style={-{Latex[length=2.3mm]}, dashed, draw=gray!80},
+  async/.style={-{Latex[length=2.3mm,open]}, thick, draw=orange!80!black},
+  msg label/.style={font=\scriptsize, fill=white, inner sep=1.2pt}
+}
+
+\begin{document}
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[participant] (user) at (0,0) {用户};
+  \node[participant] (gateway) at (3.2,0) {API 网关};
+  \node[participant] (order) at (6.4,0) {订单服务};
+  \node[participant] (inventory) at (9.6,0) {库存服务};
+  \node[participant] (db) at (12.8,0) {订单库};
+  \node[queue] (mq) at (16,0) {事件总线};
+
+  \foreach \n in {user,gateway,order,inventory,db,mq}
+    \draw[lifeline] (\n.south) -- ++(0,-9.2);
+
+  \draw[message] ($(user.south)+(0,-0.7)$) --
+    node[msg label, above]{POST /orders} ($(gateway.south)+(0,-0.7)$);
+  \draw[message] ($(gateway.south)+(0,-1.6)$) --
+    node[msg label, above]{createOrder(command)} ($(order.south)+(0,-1.6)$);
+  \draw[message] ($(order.south)+(0,-2.5)$) --
+    node[msg label, above]{reserve(items)} ($(inventory.south)+(0,-2.5)$);
+  \draw[return] ($(inventory.south)+(0,-3.4)$) --
+    node[msg label, above]{reservationId} ($(order.south)+(0,-3.4)$);
+  \draw[message] ($(order.south)+(0,-4.3)$) --
+    node[msg label, above]{INSERT order} ($(db.south)+(0,-4.3)$);
+  \draw[return] ($(db.south)+(0,-5.2)$) --
+    node[msg label, above]{orderId} ($(order.south)+(0,-5.2)$);
+  \draw[async] ($(order.south)+(0,-6.1)$) --
+    node[msg label, above]{OrderCreated} ($(mq.south)+(0,-6.1)$);
+  \draw[return] ($(order.south)+(0,-7.0)$) --
+    node[msg label, above]{201 Created} ($(gateway.south)+(0,-7.0)$);
+  \draw[return] ($(gateway.south)+(0,-7.9)$) --
+    node[msg label, above]{orderId} ($(user.south)+(0,-7.9)$);
+\end{tikzpicture}
+\end{document}

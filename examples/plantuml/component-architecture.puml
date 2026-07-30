@@ -1,0 +1,49 @@
+@startuml
+title 订单平台组件架构
+left to right direction
+
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam component {
+  BackgroundColor #BFDBFE
+  BorderColor #1D4ED8
+}
+skinparam database {
+  BackgroundColor #DCFCE7
+  BorderColor #15803D
+}
+skinparam queue {
+  BackgroundColor #FEF3C7
+  BorderColor #B45309
+}
+
+actor "用户" as User #DBEAFE
+cloud "支付渠道" as Provider #EDE9FE
+
+rectangle "订单平台" {
+  component "API 网关" as Gateway
+  component "订单服务" as Order
+  component "库存服务" as Inventory
+  component "支付服务" as Payment
+  component "通知服务" as Notify
+  queue "事件总线" as MQ
+  database "订单库" as DB
+}
+
+User --> Gateway : HTTPS
+Gateway --> Order : 创建 / 查询
+Order --> Inventory : 预占库存
+Order --> Payment : 发起支付
+Payment --> Provider : 支付请求
+Order --> DB : 读写订单
+Order ..> MQ : OrderCreated
+Payment ..> MQ : PaymentSucceeded
+MQ ..> Notify : 订阅事件
+
+legend right
+  实线：同步调用
+  虚线：异步消息
+endlegend
+@enduml
+

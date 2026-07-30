@@ -1,0 +1,56 @@
+// 状态机：Graphviz 适合复杂状态迁移，也便于通过脚本生成。
+digraph OrderState {
+  graph [
+    label="订单状态机"
+    labelloc="t"
+    rankdir=LR
+    bgcolor="transparent"
+    fontname="Noto Sans CJK SC"
+    fontsize=18
+    pad=0.25
+  ];
+
+  node [
+    shape=ellipse
+    style=filled
+    fillcolor="#BFDBFE"
+    color="#1D4ED8"
+    fontname="Noto Sans CJK SC"
+    fontsize=10
+  ];
+
+  edge [
+    color="#475569"
+    fontcolor="#334155"
+    fontname="Noto Sans CJK SC"
+    fontsize=9
+  ];
+
+  start [shape=point, width=0.15, fillcolor="#111827", color="#111827"];
+  end [shape=doublecircle, label="", width=0.2, fillcolor="#111827", color="#111827"];
+
+  draft       [label="草稿"];
+  pending     [label="待支付"];
+  paid        [label="已支付"];
+  fulfilling  [label="履约中"];
+  completed   [label="已完成", fillcolor="#DCFCE7", color="#15803D"];
+  cancelled   [label="已取消", fillcolor="#FEE2E2", color="#DC2626"];
+  refund      [label="退款中", fillcolor="#FEF3C7", color="#B45309"];
+  refunded    [label="已退款", fillcolor="#FEE2E2", color="#DC2626"];
+
+  start -> draft;
+  draft -> pending      [label="提交"];
+  draft -> cancelled    [label="取消"];
+  pending -> paid       [label="支付成功"];
+  pending -> cancelled  [label="超时 / 取消"];
+  paid -> fulfilling    [label="开始履约"];
+  fulfilling -> completed [label="签收"];
+  paid -> refund        [label="申请退款"];
+  fulfilling -> refund  [label="申请退款"];
+  completed -> refund   [label="售后退款"];
+  refund -> refunded    [label="退款成功"];
+  completed -> end;
+  cancelled -> end;
+  refunded -> end;
+}
+

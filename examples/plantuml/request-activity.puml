@@ -1,0 +1,32 @@
+@startuml
+title 下单处理流程
+
+skinparam backgroundColor transparent
+skinparam shadowing false
+skinparam activity {
+  BackgroundColor #BFDBFE
+  BorderColor #1D4ED8
+  DiamondBackgroundColor #FEF3C7
+  DiamondBorderColor #B45309
+  ArrowColor #475569
+}
+
+start
+:校验参数与身份;
+
+if (请求有效？) then (是)
+  :预占库存;
+  if (库存充足？) then (是)
+    :创建待支付订单;
+    :发布 OrderCreated;
+    :返回订单编号;
+  else (否)
+    #FEE2E2:返回库存不足;
+  endif
+else (否)
+  #FEE2E2:返回参数错误;
+endif
+
+stop
+@enduml
+

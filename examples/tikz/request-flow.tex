@@ -1,0 +1,75 @@
+% !TeX program = lualatex
+\documentclass[tikz,border=8pt]{standalone}
+\usepackage[fontset=fandol]{ctex}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+
+\definecolor{bluefill}{HTML}{BFDBFE}
+\definecolor{yellowfill}{HTML}{FEF3C7}
+\definecolor{redfill}{HTML}{FEE2E2}
+\definecolor{greenfill}{HTML}{DCFCE7}
+
+\tikzset{
+  font=\small,
+  process/.style={
+    rectangle,
+    rounded corners,
+    draw=blue!70!black,
+    fill=bluefill,
+    minimum width=32mm,
+    minimum height=9mm,
+    align=center
+  },
+  decision/.style={
+    diamond,
+    aspect=2.1,
+    draw=orange!70!black,
+    fill=yellowfill,
+    inner xsep=2mm,
+    inner ysep=1mm,
+    align=center
+  },
+  terminal/.style={
+    ellipse,
+    draw=green!50!black,
+    fill=greenfill,
+    minimum width=25mm,
+    minimum height=9mm,
+    align=center
+  },
+  failure/.style={
+    ellipse,
+    draw=red!70!black,
+    fill=redfill,
+    minimum width=28mm,
+    minimum height=9mm,
+    align=center
+  },
+  flow/.style={-{Latex[length=2.5mm]}, thick, draw=gray!75},
+  edge label/.style={font=\scriptsize, fill=white, inner sep=1.2pt}
+}
+
+\begin{document}
+\begin{tikzpicture}[node distance=11mm and 22mm]
+  \node[terminal] (start) {收到下单请求};
+  \node[process, below=of start] (validate) {校验参数与身份};
+  \node[decision, below=of validate] (valid) {请求有效？};
+  \node[process, below=of valid] (reserve) {预占库存};
+  \node[decision, below=of reserve] (enough) {库存充足？};
+  \node[process, below=of enough] (create) {创建待支付订单};
+  \node[process, below=of create] (publish) {发布 OrderCreated};
+  \node[terminal, below=of publish] (ok) {返回订单编号};
+
+  \node[failure, right=of valid] (bad) {返回参数错误};
+  \node[failure, right=of enough] (soldout) {返回库存不足};
+
+  \draw[flow] (start) -- (validate);
+  \draw[flow] (validate) -- (valid);
+  \draw[flow] (valid) -- node[edge label, left]{是} (reserve);
+  \draw[flow] (valid) -- node[edge label, above]{否} (bad);
+  \draw[flow] (reserve) -- (enough);
+  \draw[flow] (enough) -- node[edge label, left]{是} (create);
+  \draw[flow] (enough) -- node[edge label, above]{否} (soldout);
+  \draw[flow] (create) -- (publish);
+  \draw[flow] (publish) -- (ok);
+\end{tikzpicture}
+\end{document}

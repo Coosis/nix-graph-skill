@@ -1,0 +1,27 @@
+%% 请求时序：同步请求用实线，异步消息用异步箭头，异常路径放在 alt 中。
+sequenceDiagram
+    autonumber
+    actor U as 用户
+    participant G as API 网关
+    participant O as 订单服务
+    participant I as 库存服务
+    participant DB as 订单库
+    participant MQ as 事件总线
+
+    U->>G: POST /orders
+    G->>O: createOrder(command)
+    O->>I: reserve(items)
+
+    alt 库存充足
+        I-->>O: reservationId
+        O->>DB: INSERT order
+        DB-->>O: orderId
+        O-)MQ: OrderCreated
+        O-->>G: 201 Created
+        G-->>U: orderId
+    else 库存不足
+        I-->>O: OutOfStock
+        O-->>G: 409 Conflict
+        G-->>U: 库存不足
+    end
+
