@@ -12,8 +12,23 @@
 │   ├── dot/                   # 自动布局强，适合依赖图和大型拓扑
 │   ├── plantuml/              # UML、C4、时序和部署图
 │   └── tikz/                  # 论文、正式报告和精细排版
-└── scripts/render-all.sh      # 批量渲染所有示例
+├── skills/engineering-diagrams/ # 可直接安装的 Codex skill
+└── scripts/
+    ├── render-all.sh          # 批量渲染所有示例
+    └── install-codex-skill.sh # 安装/软链接 Codex skill
 ```
+
+## 安装 Codex skill
+
+保留本仓库 clone，然后执行：
+
+```bash
+./scripts/install-codex-skill.sh
+```
+
+脚本默认把 `skills/engineering-diagrams` 软链接到
+`${CODEX_HOME:-$HOME/.codex}/skills/engineering-diagrams`。也可以把自定义 skills 目录作为唯一参数传入。
+如果目标已存在，脚本会拒绝覆盖；不会删除或替换已有 skill。
 
 ## 示例覆盖范围
 

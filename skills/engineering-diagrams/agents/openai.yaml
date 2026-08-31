@@ -1,0 +1,4 @@
+interface:
+  display_name: "Engineering Diagrams"
+  short_description: "Create engineering diagrams from protected templates"
+  default_prompt: "Use $engineering-diagrams to create and render engineering architecture, flow, data-flow, interaction, sequence, state, or deployment diagrams."
