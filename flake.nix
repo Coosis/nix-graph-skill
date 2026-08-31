@@ -1,8 +1,5 @@
-# Replace somename with the actual name of the project.
-# You have to run `go mod vendor` to vendor the project dependencies before running `nix build`,
-# as nix builds in a sandbox environment and don't use internet.
 {
-  description = "A simple latex package";
+  description = "Reproducible engineering-diagram rendering environment";
 
   # Nixpkgs / NixOS version to use.
   inputs = {
@@ -36,7 +33,6 @@
 
     in
     {
-      # Add dependencies that are only needed for development
       devShells = forAllSystems (
         system:
         let
@@ -45,9 +41,11 @@
         {
           default = pkgs.mkShell {
             buildInputs = with pkgs; [
+              fd
               graphviz
               mermaid-cli
               plantuml
+              poppler-utils
               (pkgs.texliveMedium.withPackages (
                 ps: with ps; [
                   luatexja
@@ -55,21 +53,11 @@
                   needspace
                   ctex
                   enumitem
-
-
                 ]
               ))
             ];
-            shellHook = ''
-              export SHELL=$(which zsh)
-            '';
           };
         }
       );
-
-      # The default package for 'nix build'. This makes sense if the
-      # flake provides only one package or there is a clear "main"
-      # package.
-      defaultPackage = forAllSystems (system: self.packages.${system}.somename);
     };
 }

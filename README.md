@@ -45,7 +45,8 @@ nix develop
 ./scripts/render-all.sh
 ```
 
-产物写入 `build/`，不会覆盖源文件。
+产物写入 `build/`，不会覆盖源文件。TikZ 会同时生成 PDF、SVG 和 180 DPI PNG，后两者由
+flake 内的 `poppler-utils`/`pdftocairo` 转换，不需要额外执行 `nix shell` 或在系统中安装包。
 
 也可以单独渲染：
 
@@ -63,8 +64,13 @@ plantuml -tsvg -o ../../../build/plantuml \
   examples/plantuml/request-sequence.puml
 
 # TikZ / LuaLaTeX
+mkdir -p build/tikz build/logs
 lualatex -interaction=nonstopmode \
   -output-directory=build/tikz examples/tikz/system-architecture.tex
+pdftocairo -svg \
+  build/tikz/system-architecture.pdf build/tikz/system-architecture.svg
+pdftocairo -png -singlefile -r 180 \
+  build/tikz/system-architecture.pdf build/tikz/system-architecture
 ```
 
 ## 新增图的建议流程

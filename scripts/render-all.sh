@@ -55,6 +55,17 @@ if command -v lualatex >/dev/null 2>&1; then
         "$src" "$BUILD/logs/$name-lualatex.log" >&2
       tail -n 20 "$BUILD/logs/$name-lualatex.log" >&2
       FAILED=1
+      continue
+    fi
+
+    if command -v pdftocairo >/dev/null 2>&1; then
+      run pdftocairo -svg \
+        "$BUILD/tikz/$name.pdf" "$BUILD/tikz/$name.svg"
+      run pdftocairo -png -singlefile -r 180 \
+        "$BUILD/tikz/$name.pdf" "$BUILD/tikz/$name"
+    else
+      printf 'FAILED: pdftocairo 不在 PATH 中，无法生成 TikZ SVG/PNG\n' >&2
+      FAILED=1
     fi
   done
   rm -f "$BUILD"/tikz/*.aux "$BUILD"/tikz/*.log
